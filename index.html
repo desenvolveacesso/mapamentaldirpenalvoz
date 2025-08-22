@@ -1,0 +1,1030 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Mental com Avatares | Princípios do Direito Penal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        
+        .mobile-warning {
+            display: none;
+            background: #ffeb3b;
+            color: #333;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .mind-map-container {
+            width: 100%;
+            overflow: auto;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
+        
+        .mind-map {
+            position: relative;
+            width: 100%;
+            min-width: 300px;
+            min-height: 500px;
+            margin: 0 auto;
+        }
+        
+        .center-node {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 20px auto;
+            background: #2c3e50;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .center-node:hover, .center-node:active {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .center-node h2 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .center-node p {
+            font-size: 0.8rem;
+        }
+        
+        .nodes-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .node {
+            width: 140px;
+            height: 140px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 5;
+        }
+        
+        .node:hover, .node:active {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .node h3 {
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: #2c3e50;
+        }
+        
+        .node p {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+        }
+        
+        .node i {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: #3498db;
+        }
+        
+        .principle-details {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .principle-details.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .principle-details h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.4rem;
+        }
+        
+        .avatar-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Novo estilo para o avatar de ícone */
+        .avatar i {
+            font-size: 3rem;
+            color: white;
+        }
+        
+        .speech-bubble {
+            flex: 1;
+            background: #f1f8ff;
+            padding: 15px;
+            border-radius: 20px;
+            position: relative;
+            animation: talk 1s infinite alternate;
+        }
+        
+        @keyframes talk {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.02); }
+        }
+        
+        .speech-bubble:after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border: 10px solid transparent;
+            border-right-color: #f1f8ff;
+            border-left: 0;
+            margin-top: -10px;
+            margin-left: -10px;
+        }
+        
+        .speech-bubble p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+        
+        .principle-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .principle-text {
+            flex: 1;
+        }
+        
+        .principle-text p {
+            margin-bottom: 12px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        
+        .principle-example {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .principle-example h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn:hover, .btn:active {
+            background: #2980b9;
+        }
+        
+        .btn-close {
+            background: #e74c3c;
+        }
+        
+        .btn-close:hover, .btn-close:active {
+            background: #c0392b;
+        }
+        
+        .btn-audio {
+            background: #9b59b6;
+        }
+        
+        .btn-audio:hover, .btn-audio:active {
+            background: #8e44ad;
+        }
+        
+        .btn-fullscreen {
+            background: #27ae60;
+        }
+        
+        .btn-fullscreen:hover, .btn-fullscreen:active {
+            background: #219653;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 10px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.8rem;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .mobile-menu {
+            display: none;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        .mobile-menu select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: white;
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+        
+        .fullscreen-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s ease;
+        }
+        
+        .fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Media Queries para Mobile */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .header p {
+                font-size: 0.9rem;
+            }
+            
+            .mobile-warning {
+                display: block;
+            }
+            
+            .center-node {
+                width: 130px;
+                height: 130px;
+            }
+            
+            .center-node h2 {
+                font-size: 1rem;
+            }
+            
+            .node {
+                width: 120px;
+                height: 120px;
+                padding: 10px;
+            }
+            
+            .node h3 {
+                font-size: 0.85rem;
+            }
+            
+            .node i {
+                font-size: 1.3rem;
+            }
+            
+            .nodes-container {
+                gap: 10px;
+            }
+            
+            .mobile-menu {
+                display: block;
+            }
+            
+            .mind-map {
+                min-height: 400px;
+            }
+            
+            .avatar {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .avatar i {
+                font-size: 2.5rem;
+            }
+            
+            .speech-bubble p {
+                font-size: 0.85rem;
+            }
+            
+            .fullscreen-btn {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .center-node {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .center-node h2 {
+                font-size: 0.9rem;
+            }
+            
+            .node {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .node h3 {
+                font-size: 0.8rem;
+                margin-bottom: 4px;
+            }
+            
+            .node p {
+                font-size: 0.7rem;
+            }
+            
+            .node i {
+                font-size: 1.1rem;
+                margin-bottom: 5px;
+            }
+            
+            .principle-details {
+                padding: 15px;
+            }
+            
+            .principle-details h2 {
+                font-size: 1.2rem;
+            }
+            
+            .avatar-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .speech-bubble:after {
+                left: 50%;
+                top: 0;
+                border: 10px solid transparent;
+                border-bottom-color: #f1f8ff;
+                border-top: 0;
+                margin-left: -10px;
+                margin-top: -10px;
+            }
+            
+            .principle-text p, .principle-example {
+                font-size: 0.9rem;
+            }
+            
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+        
+        /* Melhorias de acessibilidade para mobile */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .mind-map-container {
+                max-height: 300px;
+            }
+        }
+        
+        /* Melhorias de toque para dispositivos móveis */
+        @media (hover: none) {
+            .node:hover, .center-node:hover {
+                transform: none;
+            }
+            
+            .node:active, .center-node:active {
+                transform: scale(0.98);
+            }
+        }
+        
+        /* Estilo para modo de tela cheia */
+        body:fullscreen .mind-map-container {
+            width: 90vw;
+            height: 80vh;
+        }
+        
+        body:fullscreen .header,
+        body:fullscreen .mobile-warning,
+        body:fullscreen .mobile-menu,
+        body:fullscreen .legend {
+            display: none;
+        }
+        
+        body:fullscreen {
+            padding: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Princípios do Direito Penal</h1>
+        <p>Mapa mental interativo com avatares animados</p>
+    </div>
+    
+    <div class="mobile-warning">
+        <i class="fas fa-mobile-alt"></i> Toque nos princípios para ver os avatares explicando!
+    </div>
+    
+    <div class="mobile-menu">
+        <select id="principle-select">
+            <option value="">Selecione um princípio</option>
+            <option value="intro">Introdução</option>
+            <option value="legalidade">Legalidade</option>
+            <option value="intervencao">Intervenção Mínima</option>
+            <option value="fragmentariedade">Fragmentariedade</option>
+            <option value="irretroatividade">Irretroatividade</option>
+            <option value="adequacao">Adequação Social</option>
+            <option value="insignificancia">Insignificância</option>
+            <option value="ofensividade">Ofensividade</option>
+            <option value="proporcionalidade">Proporcionalidade</option>
+        </select>
+    </div>
+    
+    <div class="mind-map-container">
+        <button class="fullscreen-btn" id="fullscreen-btn">
+            <i class="fas fa-expand"></i> Tela Cheia
+        </button>
+        
+        <div class="mind-map">
+            <div class="center-node" onclick="showPrinciple('intro')">
+                <h2>Princípios do Direito Penal</h2>
+                <p>Clique para ver introdução</p>
+            </div>
+            
+            <div class="nodes-container">
+                <div class="node" style="background: #ffeaa7;" onclick="showPrinciple('legalidade')">
+                    <i class="fas fa-balance-scale"></i>
+                    <h3>Legalidade</h3>
+                    <p>Art. 1º CP / Art. 5º, XXXIX CF</p>
+                </div>
+                
+                <div class="node" style="background: #fab1a0;" onclick="showPrinciple('intervencao')">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                    <h3>Intervenção Mínima</h3>
+                    <p>Ultima Ratio</p>
+                </div>
+                
+                <div class="node" style="background: #fd79a8;" onclick="showPrinciple('fragmentariedade')">
+                    <i class="fas fa-puzzle-piece"></i>
+                    <h3>Fragmentariedade</h3>
+                    <p>Proteção seletiva</p>
+                </div>
+                
+                <div class="node" style="background: #74b9ff;" onclick="showPrinciple('irretroatividade')">
+                    <i class="fas fa-ban"></i>
+                    <h3>Irretroatividade</h3>
+                    <p>Lei mais benéfica</p>
+                </div>
+                
+                <div class="node" style="background: #55efc4;" onclick="showPrinciple('adequacao')">
+                    <i class="fas fa-handshake"></i>
+                    <h3>Adequação Social</h3>
+                    <p>Relevância do bem jurídico</p>
+                </div>
+                
+                <div class="node" style="background: #a29bfe;" onclick="showPrinciple('insignificancia')">
+                    <i class="fas fa-minus-circle"></i>
+                    <h3>Insignificância</h3>
+                    <p>Princípio da bagatela</p>
+                </div>
+                
+                <div class="node" style="background: #ff7675;" onclick="showPrinciple('ofensividade')">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Ofensividade</h3>
+                    <p>Lesividade e perigo</p>
+                </div>
+                
+                <div class="node" style="background: #fdcb6e;" onclick="showPrinciple('proporcionalidade')">
+                    <i class="fas fa-weight-hanging"></i>
+                    <h3>Proporcionalidade</h3>
+                    <p>Adequação e necessidade</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ffeaa7;"></div>
+            <span>Legalidade</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #fab1a0;"></div>
+            <span>Intervenção Mínima</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #fd79a8;"></div>
+            <span>Fragmentariedade</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #74b9ff;"></div>
+            <span>Irretroatividade</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #55efc4;"></div>
+            <span>Adequação Social</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #a29bfe;"></div>
+            <span>Insignificância</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ff7675;"></div>
+            <span>Ofensividade</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #fdcb6e;"></div>
+            <span>Proporcionalidade</span>
+        </div>
+    </div>
+    
+    <div id="principle-details" class="principle-details">
+        </div>
+
+    <script>
+        const principles = {
+            intro: {
+                title: "Introdução aos Princípios do Direito Penal",
+                avatarIcon: "fas fa-balance-scale-left",
+                avatarColor: "#3498db",
+                avatarSpeech: "Olá! Sou o Professor Direito, e vou guiar você por este mapa mental. Os princípios que veremos são como as regras do jogo que impedem o Estado de ser injusto!",
+                content: `
+                    <p>Os principíos do direito penal funcionam como <strong>limites ao poder punitivo do Estado</strong>, garantindo que o direito penal não seja utilizado de forma arbitrária ou desproporcional.</p>
+                    <p>Eles surgiram como resposta ao Estado Absolutista, onde o monarca tinha poder ilimitado para definir crimes e aplicar penas, e foram consolidados durante o Iluminismo.</p>
+                    <p>Cada princípio tem uma função específica na proteção dos direitos fundamentais e na garantia de um sistema penal justo e previsível.</p>
+                `,
+                example: `
+                    <p><strong>Analogia:</strong> Imagine os princípios como as regras de um jogo de futebol. Sem regras, o jogo seria caótico e injusto. Da mesma forma, sem princípios, o direito penal seria arbitrário e opressivo.</p>
+                    <p>Os princípios garantem que todos saibam antecipadamente o que é crime e qual a pena, evitando surpresas desagradáveis.</p>
+                `
+            },
+            legalidade: {
+                title: "Princípio da Legalidade",
+                avatarIcon: "fas fa-gavel",
+                avatarColor: "#9b59b6",
+                avatarSpeech: "Eu sou o Defensor Legal! Sem mim, o Estado poderia criar crimes do nada. Graças a mim, você só pode ser punido por algo que já estava escrito na lei!",
+                content: `
+                    <p>Estabelecido no <strong>artigo 1º do Código Penal</strong> e no <strong>artigo 5º, XXXIX, da Constituição Federal</strong>, este princípio determina que <em>"não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal"</em>.</p>
+                    <p>É o princípio mais importante do direito penal, pois garante que ninguém será punido por condutas que não estavam previamente tipificadas como crime.</p>
+                    <p>Seus desdobramentos incluem a proibição de analogia in malam partem, a vedação de costumes incriminadores e a exigência de lei estrita.</p>
+                `,
+                example: `
+                    <p><strong>Exemplo prático:</strong> Se o Congresso Nacional aprovar uma nova lei criminalizando o uso de TikTok amanhã, ninguém poderá ser punido por ter usado o aplicativo hoje.</p>
+                    <p><strong>Caso concreto:</strong> Em 2020, muitas pessoas questionaram se não usar máscara durante a pandemia deveria ser crime. Só poderia ser considerado crime se uma lei anterior assim o definisse.</p>
+                `
+            },
+            intervencao: {
+                title: "Princípio da Intervenção Mínima (Ultima Ratio)",
+                avatarIcon: "fas fa-compress-arrows-alt",
+                avatarColor: "#e74c3c",
+                avatarSpeech: "Oi! Sou o Minimalista Penal. Minha função é garantir que o Direito Penal só seja usado quando realmente necessário. Para pequenos problemas, existem soluções mais simples!",
+                content: `
+                    <p>O direito penal deve ser a <strong>última ratio</strong> (último recurso) do ordenamento jurídico, só devendo intervir quando os outros ramos do direito se mostrarem insuficientes para a tutela dos bens jurídicos.</p>
+                    <p>Este princípio está relacionado com a <strong>fragmentariedade</strong> do direito penal, que só protege os bens jurídicos mais importantes e só pune as condutas mais graves.</p>
+                    <p>Sua função é evitar a "superinflação penal" - a criação excessiva de tipos penais para condutas que poderiam ser tratadas por outros meios.</p>
+                `,
+                example: `
+                    <p><strong>Analogia:</strong> O direito penal é como um <strong>trator</strong> - potente, mas que só deve ser usado quando necessário. Para matar formigas, usamos inseticida, não um trator!</p>
+                    <p><strong>Exemplo:</strong> Para resolver uma briga de condomínio sobre barulho, usamos primeiro o diálogo, depois o direito civil. Só em último caso o direito penal!</p>
+                `
+            },
+            fragmentariedade: {
+                title: "Princípio da Fragmentariedade",
+                avatarIcon: "fas fa-puzzle-piece",
+                avatarColor: "#e91e63",
+                avatarSpeech: "Salve! Sou o Seletivo. Minha missão é filtrar apenas o que é realmente importante para o Direito Penal. Não podemos nos preocupar com tudo, só com o essencial!",
+                content: `
+                    <p>O direito penal não protege todos os bens jurídicos, mas apenas os <strong>mais relevantes</strong>, e não pune todas as condutas lesivas, mas apenas as <strong>mais graves</strong>.</p>
+                    <p>Este princípio está intimamente ligado ao princípio da intervenção mínima e funciona como um critério de seleção para a atuação do direito penal.</p>
+                    <p>A fragmentariedade garante que o direito penal não se torne um sistema opressivo e onipresente, mas sim focado nas condutas realmente danosas à sociedade.</p>
+                `,
+                example: `
+                    <p><strong>Analogia:</strong> O direito penal é uma <strong>peneira com buracos grandes</strong> - só pega os peixes grandes, deixando passar os pequenos.</p>
+                    <p><strong>Exemplo:</strong> Furtar uma bala no mercado é errado, mas não é caso de polícia - é questão cível ou administrativa, não penal.</p>
+                `
+            },
+            irretroatividade: {
+                title: "Princípio da Irretroatividade da Lei Penal",
+                avatarIcon: "fas fa-ban",
+                avatarColor: "#3498db",
+                avatarSpeech: "E aí! Sou o Tempus. Impedio que leis novas peguem no seu pé por coisas que você fez no passado. A não ser, é claro, que a lei nova te beneficie!",
+                content: `
+                    <p>Regra geral: a lei penal não pode atingir fatos anteriores à sua vigência, garantindo a segurança jurídica e a confiança dos cidadãos na ordem jurídica estabelecida.</p>
+                    <p>Exceção importante: a <strong>retroatividade da lei mais benéfica</strong> (artigo 2º, parágrafo 1º, do CP), que permite a aplicação retroativa de leis penais que beneficiem o agente.</p>
+                    <p>Leis temporárias e excepcionais aplicam-se apenas aos fatos praticados durante sua vigência, ainda que revogadas posteriormente (artigo 3º do CP).</p>
+                `,
+                example: `
+                    <p><strong>Exemplo da regra:</strong> Se amanhã criarem uma lei proibindo TikTok, vocês não podem ser punidos por terem usado o aplicativo hoje!</p>
+                    <p><strong>Exemplo da exceção:</strong> Se a nova lei for mais benéfica, ela volta no tempo para ajudar. Como a lei de drogas que reduziu penas - beneficiou até processos em andamento.</p>
+                `
+            },
+            adequacao: {
+                title: "Princípio da Adequação Social",
+                avatarIcon: "fas fa-handshake",
+                avatarColor: "#2ecc71",
+                avatarSpeech: "Olá! Sou o Socializador. Minha função é garantir que comportamentos que a sociedade aceita não virem crimes. O Direito Penal precisa estar alinhado com a realidade social!",
+                content: `
+                    <p>Desenvolvido por Welzel, este princípio estabelece que <strong>condutas socialmente adequadas ou reconhecidas</strong> não devem ser consideradas criminosas, ainda que formalmente se enquadrem em algum tipo penal.</p>
+                    <p>A relevância do bem jurídico protegido é elemento essencial para a caracterização da tipicidade penal.</p>
+                    <p>Este princípio funciona como critério de interpretação restritiva dos tipos penais, impedindo que condutas socialmente úteis ou toleradas sejam criminalizadas.</p>
+                `,
+                example: `
+                    <p><strong>Exemplo clássico:</strong> Na pelada de futebol, se alguém quebra a perna do outro sem intenção, não é crime - é risco do esporte socialmente aceito!</p>
+                    <p><strong>Outro exemplo:</strong> Dirigir ligeiramente acima do limite de velocidade em uma estrada deserta pode ser infração administrativa, mas não necessariamente crime.</p>
+                `
+            },
+            insignificancia: {
+                title: "Princípio da Insignificância (Bagatela)",
+                avatarIcon: "fas fa-minus-circle",
+                avatarColor: "#8e44ad",
+                avatarSpeech: "Oi gente! Sou o Pragmático. Defendo que não devemos usar canhão para matar formiga! Coisas pequenas não merecem a força pesada do Direito Penal.",
+                content: `
+                    <p>Exclui a tipicidade material de condutas que, embora formalmente típicas, são destituídas de relevância penal pela mínima lesividade que produzem.</p>
+                    <p>Requisitos estabelecidos pela jurisprudência do STF:
+                    <ol>
+                        <li>Mínima ofensividade da conduta</li>
+                        <li>Ausência de periculosidade social da ação</li>
+                        <li>Reduzido grau de reprovabilidade do comportamento</li>
+                        <li>Inexpressividade da lesão jurídica causada</li>
+                    </ol>
+                    </p>
+                    <p>Este princípio concretiza o postulado da intervenção mínima, afastando do âmbito penal condutas que não justificam a movimentação do aparato repressivo estatal.</p>
+                `,
+                example: `
+                    <p><strong>Caso famoso:</strong> O STF absolveu um homem que furtou uma garrafa de água porque era caso insignificante (HC 84.412/RS).</p>
+                    <p><strong>Exemplo didático:</strong> Furtar uma bala no mercado é errado, mas não justifica abrir um processo penal - a resposta deve ser proporcional à lesão causada.</p>
+                `
+            },
+            ofensividade: {
+                title: "Princípio da Ofensividade (Lesividade)",
+                avatarIcon: "fas fa-exclamation-triangle",
+                avatarColor: "#e74c3c",
+                avatarSpeech: "Alerta! Sou o Protetor. Só permito que seja crime aquilo que realmente machuca alguém. Pensamentos ruins não são crimes, só ações perigosas!",
+                content: `
+                    <p>Exige que a conduta tipificada como crime represente <strong>efetiva lesão ou perigo concreto de lesão</strong> a bem jurídico penalmente protegido.</p>
+                    <p>Impede a criminalização de meras condutas ou estados perigosos que não ofendam concretamente bens jurídicos de terceiros.</p>
+                    <p>Este princípio impede que o Direito Penal puna o mal apenas a si mesmo (autolesão) ou condutas que apenas representem ofensa a moralidade ou decoro.</p>
+                `,
+                example: `
+                    <p><strong>Exemplo 1:</strong> Desejar que alguém morra não é crime. Dar veneno para essa pessoa, sim!</p>
+                    <p><strong>Exemplo 2:</strong> Consumir drogas em lugar isolado, sem afetar terceiros, pode não configurar crime contra a saúde pública (nesse caso, a lesividade é questionável).</p>
+                    <p><strong>Diferença crucial:</strong> O Direito Penal pune <strong>ações</strong>, não <strong>pensamentos</strong> ou <strong>estilos de vida</strong>.</p>
+                `
+            },
+            proporcionalidade: {
+                title: "Princípio da Proporcionalidade",
+                avatarIcon: "fas fa-weight-hanging",
+                avatarColor: "#f39c12",
+                avatarSpeech: "Salve! Sou o Equilibrista. Minha missão é garantir que a pena seja proporcional ao crime. Não podemos prender alguém para sempre por furtar uma maçã!",
+                content: `
+                    <p>Implícito no ordenamento constitucional, exige adequação entre a gravidade da conduta e a severidade da pena.</p>
+                    <p>Compreende três dimensões:
+                    <ol>
+                        <li><strong>Adequação</strong>: a medida deve ser apta a alcançar o fim desejado</li>
+                        <li><strong>Necessidade</strong>: não deve haver meio menos gravoso para alcançar o mesmo fim</li>
+                        <li><strong>Proporcionalidade em sentido estrito</strong>: relação custo-benefício deve ser equilibrada</li>
+                    </ol>
+                    </p>
+                    <p>Funciona como parâmetro para controle de leis penais excessivas ou desarrazoadas perante a Constituição.</p>
+                `,
+                example: `
+                    <p><strong>Analogia médica:</strong> Para uma dor de cabeça, não se opera o cérebro! Da mesma forma, para um furto de chocolate, não se aplica anos de prisão.</p>
+                    <p><strong>Exemplo histórico:</strong> A Lei dos Crimes Hediondos originalmente previa regime inicial fechado para todos os crimes, mas foi moderada pelo princípio da proporcionalidade.</p>
+                `
+            }
+        };
+
+        // Variável para controlar a síntese de voz
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let maleVoice = null; // Variável para armazenar a voz masculina
+
+        // Função para encontrar uma voz masculina e brasileira
+        function findMaleVoice() {
+            return new Promise((resolve, reject) => {
+                const voices = speechSynthesis.getVoices();
+                // Tenta encontrar uma voz masculina com base no nome
+                const preferredVoice = voices.find(voice => 
+                    voice.lang === 'pt-BR' && 
+                    (voice.name.includes('Male') || voice.name.includes('Masculino') || voice.name.includes('Ricardo'))
+                );
+                
+                if (preferredVoice) {
+                    resolve(preferredVoice);
+                } else {
+                    // Se não encontrar, tenta qualquer voz masculina
+                    const anyMaleVoice = voices.find(voice => voice.lang === 'pt-BR' && voice.gender === 'male');
+                    if (anyMaleVoice) {
+                        resolve(anyMaleVoice);
+                    } else {
+                        // Se não encontrar, usa a primeira voz brasileira
+                        const fallbackVoice = voices.find(voice => voice.lang === 'pt-BR');
+                        resolve(fallbackVoice || null);
+                    }
+                }
+            });
+        }
+        
+        // Carrega a voz ao iniciar
+        speechSynthesis.onvoiceschanged = () => {
+            findMaleVoice().then(voice => {
+                maleVoice = voice;
+            });
+        };
+
+        function showPrinciple(principleKey) {
+            const principle = principles[principleKey];
+            const detailsDiv = document.getElementById('principle-details');
+            
+            // Parar áudio atual se estiver tocando
+            if (currentUtterance) {
+                speechSynthesis.cancel();
+            }
+            
+            // Define o HTML do avatar com o novo ícone
+            const avatarHtml = `
+                <div class="avatar">
+                    <i class="${principle.avatarIcon}"></i>
+                </div>
+            `;
+            
+            detailsDiv.innerHTML = `
+                <h2>${principle.title}</h2>
+                <div class="avatar-container">
+                    ${avatarHtml}
+                    <div class="speech-bubble">
+                        <p>${principle.avatarSpeech}</p>
+                    </div>
+                </div>
+                <div class="principle-content">
+                    <div class="principle-text">
+                        ${principle.content}
+                    </div>
+                    <div class="principle-example">
+                        <h4>💡 Comentários e Exemplos</h4>
+                        ${principle.example}
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="btn-audio btn" onclick="speakFullContent('${principleKey}')">
+                        <i class="fas fa-volume-up"></i> Ouvir Explicação
+                    </button>
+                    <button class="btn-close btn" onclick="closeDetails()">
+                        <i class="fas fa-times"></i> Fechar
+                    </button>
+                </div>
+            `;
+            
+            detailsDiv.classList.add('active');
+            // Scroll para os detalhes
+            detailsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeDetails() {
+            // Parar áudio se estiver tocando
+            if (currentUtterance) {
+                speechSynthesis.cancel();
+            }
+            document.getElementById('principle-details').classList.remove('active');
+        }
+
+        // Função para falar o texto completo do tópico
+        function speakFullContent(principleKey) {
+            const principle = principles[principleKey];
+            
+            // Parar áudio atual se estiver tocando
+            if (currentUtterance) {
+                speechSynthesis.cancel();
+            }
+            
+            // Une todos os textos do princípio em uma única string
+            // Remove as tags HTML <p> e <li>
+            const fullText = (principle.avatarSpeech + ' ' + 
+                              principle.content.replace(/<[^>]*>/g, '') + ' ' + 
+                              principle.example.replace(/<[^>]*>/g, '')).trim();
+
+            if ('speechSynthesis' in window) {
+                currentUtterance = new SpeechSynthesisUtterance(fullText);
+                currentUtterance.lang = 'pt-BR';
+                currentUtterance.rate = 1.0;
+                currentUtterance.pitch = 1.0;
+                currentUtterance.volume = 1;
+
+                // Atribui a voz masculina se ela foi encontrada
+                if (maleVoice) {
+                    currentUtterance.voice = maleVoice;
+                }
+                
+                speechSynthesis.speak(currentUtterance);
+            } else {
+                alert('Desculpe, a funcionalidade de voz não é suportada pelo seu navegador.');
+            }
+        }
+
+        // Função para alternar o modo de tela cheia
+        function toggleFullscreen() {
+            const elem = document.documentElement;
+            
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.mozRequestFullScreen) { /* Firefox */
+                    elem.mozRequestFullScreen();
+                } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) { /* IE/Edge */
+                    elem.msRequestFullscreen();
+                }
+                document.getElementById('fullscreen-btn').innerHTML = '<i class="fas fa-compress"></i> Sair da Tela Cheia';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.mozCancelFullScreen) { /* Firefox */
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) { /* Chrome, Safari & Opera */
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { /* IE/Edge */
+                    document.msExitFullscreen();
+                }
+                document.getElementById('fullscreen-btn').innerHTML = '<i class="fas fa-expand"></i> Tela Cheia';
+            }
+        }
+
+        // Adicionar evento ao select mobile
+        document.getElementById('principle-select').addEventListener('change', function() {
+            if (this.value) {
+                showPrinciple(this.value);
+            }
+        });
+
+        // Adicionar evento ao botão de tela cheia
+        document.getElementById('fullscreen-btn').addEventListener('click', toggleFullscreen);
+
+        // Verificar mudanças no modo de tela cheia
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+        document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && 
+                !document.webkitFullscreenElement && 
+                !document.mozFullScreenElement &&
+                !document.msFullscreenElement) {
+                document.getElementById('fullscreen-btn').innerHTML = '<i class="fas fa-expand"></i> Tela Cheia';
+            }
+        }
+
+        // Melhorar a experiência de toque em dispositivos móveis
+        document.addEventListener('touchstart', function() {}, { passive: true });
+    </script>
+</body>
+</html>
